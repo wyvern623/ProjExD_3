@@ -109,6 +109,9 @@ class Beam:
             self.rct.move_ip(self.vx, self.vy)
             screen.blit(self.img, self.rct)    
 
+    def is_outside(self) -> bool:
+        return not check_bound(self.rct)[0]
+
 
 class Bomb:
     """
@@ -166,7 +169,7 @@ def main():
     score = Score()
     # bomb = Bomb((255, 0, 0), 10)
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
-    beam = None  # ゲーム初期化時にはビームは存在しない
+    beams = []  # ビームのリスト
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -175,7 +178,7 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)            
+                beams.append(Beam(bird))        
         screen.blit(bg_img, [0, 0])
         
         for bomb in bombs:
@@ -190,21 +193,27 @@ def main():
                 return
 
         for i, bomb in enumerate(bombs):
-            if beam is not None:
+            if bomb is None:
+                continue
+            for j, beam in enumerate(beams):
+                if beam is None:
+                    continue
                 if beam.rct.colliderect(bomb.rct):
-                    beam = None  # ビームを消す
-                    bombs[i] = None  # 爆弾を消す
+                    beams[j] = None
+                    bombs[i] = None
                     score.value += 1
                     bird.change_img(6, screen)  # こうかとん画像を切り替える
                     pg.display.update()
-                    time.sleep(3)
+                    break
 
         bombs = [bomb for bomb in bombs if bomb is not None]
+        beams = [beam for beam in beams if beam is not None]
+        beams = [beam for beam in beams if not beam.is_outside()]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:  # ビームが存在する場合のみupdateを呼び出す
-            beam.update(screen)   
+        for beam in beams:
+            beam.update(screen)
         for bomb in bombs:
             bomb.update(screen)
         score.update(screen)
