@@ -182,6 +182,7 @@ class Explosion:
 
 
 def main():
+    # 画面設定とゲーム初期化
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
     bg_img = pg.image.load("fig/pg_bg.jpg")
